@@ -4,37 +4,37 @@
 2. ROS2 Jazzy
 3. Gazebo Harmonic, PX4 SITL
 
-# Install MAVROS
-git clone https://github.com/PX4/PX4-Autopilot.git --recursive
-bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
+# I. Install MAVROS
+1. git clone https://github.com/PX4/PX4-Autopilot.git --recursive
+2. bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
 
-# Python environment for YOLO
-python3 -m venv ~/track_env --system-site-packages
-source ~/track_env/bin/activate
-pip install ultralytics lap
-pip install "setuptools<80"      # keeps colcon working
-deactivate
+# II. Python environment for YOLO
+1. python3 -m venv ~/track_env --system-site-packages
+2. source ~/track_env/bin/activate
+3. pip install ultralytics lap
+4. pip install "setuptools<80"      # keeps colcon working
+5. deactivate
 
-# Create ROS2 Package and add the files
- #Create ROS2 Package
+# III. Create ROS2 Package and add the files
+ # A. Create ROS2 Package
 1. mkdir -p ~/ros2_ws/src
 2. cd ros2_ws/src
 3. ros2 pkg create --build-type ament_python drone_control \
     --dependencies rclpy mavros_msgs sensor_msgs geometry_msgs launch launch_ros
 4. mkdir -p drone_control/launch
 
- #add file to the created package
+ # B. add file to the created package
 1. cp follower.py offboard_square.py   ~/ros2_ws/src/drone_control/drone_control/
 2. cp follower.launch.py square.launch.py ~/ros2_ws/src/drone_control/launch/
 
- #edit the 'setup.py' file
+ # C. edit the 'setup.py' file
 1. Add "import os" & "from glob import glob" to the top of the file
 2. In the "data files" add one line: "(os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),"
 3. In the "entry_points" add two lines :" 'follower = drone_control.follower:main', 'offboard_square = drone_control.offboard_square:main', "
  
- #package.xml already contains the depencies from the "ros2 pkg create" command
+ # package.xml already contains the depencies from the "ros2 pkg create" command
 
-# Build
+# IV. Build
 1. source /opt/ros/jazzt/setup.bash
 2. cd ~/ros2_ws
 3. colcon build --packages-select drone _control --symlink-install
@@ -43,7 +43,7 @@ deactivate
  
  #with "--symlink-install", later edits to the Python files take affect without rebuilding. You only need to rebuild after adding files or changing "setup.py"
 
-# Run the Simulation (1st Terminal)
+# V. Run the Simulation (1st Terminal)
  #Step1: PX4 + Gazebo with the camera drone
 1. cd ~/PX4-Autopilot
 2. make px4_sitl gz_x500_mono_cam
