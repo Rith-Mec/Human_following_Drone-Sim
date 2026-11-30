@@ -4,18 +4,24 @@
 2. ROS2 Jazzy
 3. Gazebo Harmonic, PX4 SITL
 
-# I. Install MAVROS
+# I. Install MAVROS and the Gazebo bridge
+1. sudo apt install ros-jazzy-mavros ros-jazzy-mavros-extras
+2. sudo apt install ros-jazzy-ros-gz-bridge ros-jazzy-ros-gz-image
+
+# II. Install PX4 SITL
 1. git clone https://github.com/PX4/PX4-Autopilot.git --recursive
 2. bash ./PX4-Autopilot/Tools/setup/ubuntu.sh
+3. cd ~/PX4-Autopilot
+4. make px4_sitl gz_x500_mono_cam      # gazebo with PX4 SITL
 
-# II. Python environment for YOLO
+# III. Python environment for YOLO
 1. python3 -m venv ~/track_env --system-site-packages
 2. source ~/track_env/bin/activate
 3. pip install ultralytics lap
 4. pip install "setuptools<80"      # keeps colcon working
 5. deactivate
 
-# III. Create ROS2 Package and add the files
+# IV. Create ROS2 Package and add the files
  # A. Create ROS2 Package
 1. mkdir -p ~/ros2_ws/src
 2. cd ros2_ws/src
@@ -34,16 +40,16 @@
  
  # package.xml already contains the depencies from the "ros2 pkg create" command
 
-# IV. Build
-1. source /opt/ros/jazzt/setup.bash
+# V. Build (in the plain terminal, not inside the venv)
+1. source /opt/ros/jazzy/setup.bash
 2. cd ~/ros2_ws
-3. colcon build --packages-select drone _control --symlink-install
+3. colcon build --packages-select drone_control --symlink-install
 4. source install/setup.bash
-5. ros2 pkg executables drone_control #should list: follower, offboard_square
+5. ros2 pkg executables drone_control    #should list: follower, offboard_square
  
  #with "--symlink-install", later edits to the Python files take affect without rebuilding. You only need to rebuild after adding files or changing "setup.py"
 
-# V. Run the Simulation (1st Terminal)
+# VI. Run the Simulation (1st Terminal)
  #Step1: PX4 + Gazebo with the camera drone
 1. cd ~/PX4-Autopilot
 2. make px4_sitl gz_x500_mono_cam
@@ -57,6 +63,25 @@
  #Step4: check for connection
 1. ros2 topic echo /mavros/state --once # look for: connected: true
 
- #Step5: Bridge the camera image into ROS2
-1. gz topic -l |grep -i image
-2. 
+ #Step5: Bridge the camera image into ROS2 (3rd Terminal)
+1. gz topic -l |grep -i image  #find the Gazebo camera topic
+2. CAM=<-------->    #put the Gazebo camera topic
+3. source /opt/ros/jazzy/setup.bash
+4. ros2 run ros_gz_image image_bridge $CAM
+5. ros2 topic list |grep image
+
+ #Step6: Launch Follower.launch.py
+   #A. Check detection first, with no motion (4th Terminal)
+1. source /opt/ros/jazzy/setup.bash
+2. source ~/ros2_ws/install/setup.bash
+3. export PYTHONPATH=$HOME/track_env/lib/python3.12/site-packages:$PYTHONPATH
+4. ros2 launch drone_control follower.launch.py image_topic:=<the topic name>  #put the ROS2 image topic that the same as Gazebo camera topic
+
+    #B. Calibrate the following distance
+1. Put the person at the distance where you want the drone to stop.
+2. Read 'h' in the status line, and set it as 'desired_height' in 'follower.launch.py'. A smaller 'h' means farther away.
+
+    #C. Fly
+ 1. ros2 launch drone_control follower.launch.py image_topic:=<the topic name> enable_motion:=true  #in the 4th terminal
+ 2. ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'OFFBOARD'}"  #in the 5th terminal
+ 3. 
