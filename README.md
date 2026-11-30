@@ -1,8 +1,7 @@
 
-# Requirements
+# Prerequisite
 1. Ubuntun OS (24.04)
 2. ROS2 Jazzy
-3. Gazebo Harmonic, PX4 SITL
 
 # I. Install MAVROS and the Gazebo bridge
 1. sudo apt install ros-jazzy-mavros ros-jazzy-mavros-extras
@@ -14,14 +13,25 @@
 3. cd ~/PX4-Autopilot
 4. make px4_sitl gz_x500_mono_cam      # gazebo with PX4 SITL
 
-# III. Python environment for YOLO
+# III. Install QGroundControl
+ # A. Install the libraries it needs
+1. sudo apt install -y libfuse2 libxcb-xinerama0 libxkbcommon-x11-0 libxcb-cursor0
+2. sudo usermod -aG dialout "$(id -un)"
+
+ # B. Download the Appimage
+1. cd ~/Download
+2. wget https://d176tv9ibo4jno.cloudfront.net/latest/QGroundControl-x86_64.AppImage
+3. chmod +x QGroundControl-x86_64.AppImage
+4. ./QGroundControl-x86_64.APPImage
+
+# IV. Python environment for YOLO
 1. python3 -m venv ~/track_env --system-site-packages
 2. source ~/track_env/bin/activate
 3. pip install ultralytics lap
 4. pip install "setuptools<80"      # keeps colcon working
 5. deactivate
 
-# IV. Create ROS2 Package and add the files
+# V. Create ROS2 Package and add the files
  # A. Create ROS2 Package
 1. mkdir -p ~/ros2_ws/src
 2. cd ros2_ws/src
@@ -40,7 +50,7 @@
  
  # package.xml already contains the depencies from the "ros2 pkg create" command
 
-# V. Build (in the plain terminal, not inside the venv)
+# VI. Build (in the plain terminal, not inside the venv)
 1. source /opt/ros/jazzy/setup.bash
 2. cd ~/ros2_ws
 3. colcon build --packages-select drone_control --symlink-install
@@ -49,12 +59,16 @@
  
  #with "--symlink-install", later edits to the Python files take affect without rebuilding. You only need to rebuild after adding files or changing "setup.py"
 
-# VI. Run the Simulation (1st Terminal)
- #Step1: PX4 + Gazebo with the camera drone
+# VII. Run the Simulation
+ #Step1: PX4 + Gazebo with the camera drone (1st Terminal)
 1. cd ~/PX4-Autopilot
 2. make px4_sitl gz_x500_mono_cam
 
  #Step2: Add person to the world
+
+ #Step3: QGroundControl
+1. cd ~/Download
+2. ./QGroundControl-x86_64.AppImage
 
  #Step3: MAVROS (2nd Terminal)
 1. source /opt/ros/jazzy/setup.bash
@@ -84,4 +98,3 @@
     #C. Fly
  1. ros2 launch drone_control follower.launch.py image_topic:=<the topic name> enable_motion:=true  #in the 4th terminal
  2. ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'OFFBOARD'}"  #in the 5th terminal
- 3. 
