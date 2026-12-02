@@ -5,8 +5,9 @@
 
 # I. Install MAVROS and the Gazebo bridge
 1. sudo apt install ros-jazzy-mavros ros-jazzy-mavros-extras
-2. sudo apt install ros-jazzy-ros-gz-bridge ros-jazzy-ros-gz-image
-3. sudo apt install ros-jazzy-rqt-image-view python3-venv python3-colcon-common-extensions
+2. sudo /opt/ros/jazzy/lib/mavros/install_geographiclib_datasets.sh
+3. sudo apt install ros-jazzy-ros-gz-bridge ros-jazzy-ros-gz-image
+4. sudo apt install ros-jazzy-rqt-image-view python3-venv python3-colcon-common-extensions
 
 # II. Install PX4 SITL
 1. git clone https://github.com/PX4/PX4-Autopilot.git --recursive
