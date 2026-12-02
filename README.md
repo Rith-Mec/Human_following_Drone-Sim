@@ -6,6 +6,7 @@
 # I. Install MAVROS and the Gazebo bridge
 1. sudo apt install ros-jazzy-mavros ros-jazzy-mavros-extras
 2. sudo apt install ros-jazzy-ros-gz-bridge ros-jazzy-ros-gz-image
+3. sudo apt install ros-jazzy-rqt-image-view python3-venv python3-colcon-common-extensions
 
 # II. Install PX4 SITL
 1. git clone https://github.com/PX4/PX4-Autopilot.git --recursive
@@ -19,10 +20,10 @@
 2. sudo usermod -aG dialout "$(id -un)"
 
  # B. Download the Appimage
-1. cd ~/Download
+1. cd ~/Downloads
 2. wget https://d176tv9ibo4jno.cloudfront.net/latest/QGroundControl-x86_64.AppImage
 3. chmod +x QGroundControl-x86_64.AppImage
-4. ./QGroundControl-x86_64.APPImage
+4. ./QGroundControl-x86_64.AppImage
 
 # IV. Python environment for YOLO
 1. python3 -m venv ~/track_env --system-site-packages
