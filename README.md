@@ -68,18 +68,18 @@
 
  #Step2: Add person to the world
 
- #Step3: QGroundControl
+ #Step3: QGroundControl (2nd Terminal)
 1. cd ~/Download
 2. ./QGroundControl-x86_64.AppImage
 
- #Step3: MAVROS (2nd Terminal)
+ #Step3: MAVROS (3rd Terminal)
 1. source /opt/ros/jazzy/setup.bash
 2. ros2 launch mavros px4.launch fcu_url:=udp://:14540@127.0.0.1:14557
 
  #Step4: check for connection
 1. ros2 topic echo /mavros/state --once # look for: connected: true
 
- #Step5: Bridge the camera image into ROS2 (3rd Terminal)
+ #Step5: Bridge the camera image into ROS2 (4th Terminal)
 1. gz topic -l |grep -i image  #find the Gazebo camera topic
 2. CAM=<-------->    #put the Gazebo camera topic
 3. source /opt/ros/jazzy/setup.bash
@@ -87,16 +87,16 @@
 5. ros2 topic list |grep image
 
  #Step6: Launch Follower.launch.py
-   #A. Check detection first, with no motion (4th Terminal)
+   #A. Check detection first, with no motion (5th Terminal)
 1. source /opt/ros/jazzy/setup.bash
 2. source ~/ros2_ws/install/setup.bash
 3. export PYTHONPATH=$HOME/track_env/lib/python3.12/site-packages:$PYTHONPATH
-4. ros2 launch drone_control follower.launch.py image_topic:=<the topic name>  #put the ROS2 image topic that the same as Gazebo camera topic
+4. ros2 launch drone_control follower.launch.py image_topic:=<Topic>  #put the ROS2 image topic that the same as Gazebo camera topic
 
     #B. Calibrate the following distance
 1. Put the person at the distance where you want the drone to stop.
 2. Read 'h' in the status line, and set it as 'desired_height' in 'follower.launch.py'. A smaller 'h' means farther away.
 
     #C. Fly
- 1. ros2 launch drone_control follower.launch.py image_topic:=<the topic name> enable_motion:=true  #in the 4th terminal
- 2. ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'OFFBOARD'}"  #in the 5th terminal
+ 1. ros2 launch drone_control follower.launch.py image_topic:=<Topic> enable_motion:=true  #in the 4th terminal
+ 2. ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode "{base_mode: 0, custom_mode: 'OFFBOARD'}"  #in the 6th terminal
